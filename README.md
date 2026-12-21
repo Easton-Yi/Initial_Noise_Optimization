@@ -1,5 +1,18 @@
 # FloorRefine: Initial-Noise Design for the Quality–Diversity Trade-off in Text-to-Image Diffusion
 
+<!-- BEGIN PAPER SHOWCASE -->
+[Direct generation](#direct-generation-examples) · [Before and after refinement](#before-and-after-refinement) · [Environment setup](#environment-setup)
+
+![Complete-generation comparison on SDXL-Turbo: a parking meter on the left and a bus on the right. Both panels contain four rows, White, Pink, DivGen and FloorRefine, with four samples per row.](assets/showcase/complete_pair_sdxl.webp)
+
+![Complete-generation comparison on FLUX.2 klein 4B: a blue book on the left and a stop sign above a chair on the right. Both panels contain White, Pink, DivGen and FloorRefine, with four samples per row.](assets/showcase/complete_pair_flux.webp)
+
+![Complete-generation comparison: a red clock and a black cell phone on SDXL-Turbo (left), and a pink tv remote and a blue airplane on FLUX.2 klein 4B (right). Rows show White, Pink, DivGen and FloorRefine, with four samples per method and prompt.](assets/showcase/complete_pair_clockphone_remoteplane.webp)
+
+Rows compare **White, Pink, DivGen and FloorRefine**. Each prompt retains all four samples in their original order. White and Pink are unrefined baselines; DivGen and FloorRefine are complete optimisation pipelines, as described below.
+
+<!-- END PAPER SHOWCASE -->
+
 This repository contains the research code for **FloorRefine**, an inference-time method for improving the quality–diversity trade-off of text-to-image diffusion models without retraining any network. FloorRefine works entirely on the *initial noise* of the sampler:
 
 1. **White-floor pink noise initialisation** reshapes the spectrum of the starting Gaussian noise so that a group of images generated for the same prompt can differ more from one another.
@@ -67,6 +80,21 @@ Pink noise is obtained by attenuating the high-frequency Fourier components of w
 - **Same-phase white-floor pink noise**
 - **Independent-white white-floor pink noise**
 
+<!-- BEGIN DIRECT SHOWCASE -->
+### Direct-generation examples
+
+Each figure pairs two prompts from the same model. Each side contains a **3 × 4 grid**: **Pink, SP and IW** from top to bottom, with all four samples retained from left to right in their original order. Shared method labels appear only on the far left. No refinement is applied.
+
+![Direct generation on SDXL-Turbo: a photo of a sink on the left and a photo of a cake on the right. Each side has three rows, Pink, SP and IW, and four samples per row.](assets/showcase/direct_pair_sdxl_sink_cake.webp)
+
+![Direct generation on SDXL-Turbo: a photo of a motorcycle on the left and a photo of a dining table on the right. Each side has three rows, Pink, SP and IW, and four samples per row.](assets/showcase/direct_pair_sdxl_motorcycle_table.webp)
+
+![Direct generation on FLUX.2 [klein] 4B: a photo of a bowl on the left and a photo of a couch below a potted plant on the right. Each side has three rows, Pink, SP and IW, and four samples per row.](assets/showcase/direct_pair_flux_bowl_couch.webp)
+
+Pink uses α = 0.2; SP uses α = 0.9, γ = 0.05; IW uses α = 0.9, γ = 0.9. SDXL-Turbo uses one denoising step and FLUX.2 [klein] 4B uses four. These selected examples show appearance and composition changes; they do not establish an aggregate quality ranking.
+
+<!-- END DIRECT SHOWCASE -->
+
 ### Common definitions
 
 All constructions act on each latent channel of each sample separately, on the 2-D spatial grid of the latent (SDXL-Turbo: 4 × 64 × 64 at 512 × 512; FLUX.2 [klein]: the 128 × 64 × 64 patchified latent at 1024 × 1024, before sequence packing).
@@ -121,6 +149,44 @@ The formal FloorRefine refinement is **quality-only initial-noise refinement**:
 **HPSv3 is used only for independent evaluation.** It never guides the optimisation or the candidate selection. The formal method has no explicit diversity reward; the notebooks retain a switch for a joint quality–diversity objective, but the FloorRefine experiments run with it disabled.
 
 **Denoising steps versus optimisation updates.** A *denoising step* is one evaluation of the generator inside a single image rollout; the number is fixed by the model (1 for SDXL-Turbo, 4 for FLUX.2 [klein]). An *optimisation update* is one Adam step on the noise offset; each update requires a complete rollout, decode and reward evaluation of all four images plus the corresponding backward passes. FloorRefine uses 20 updates for both models.
+
+<!-- BEGIN REFINEMENT SHOWCASE -->
+### Before and after refinement
+
+Each column pairs an unrefined SP starting sample with its selected FloorRefine output. The starting construction is fixed at α = 0.9, γ = 0.05, and refinement uses a **20-update selection budget**. Selection is performed on the whole four-image group by mean HPSv2.0, rather than by choosing individual images for this display.
+
+![Paired bus images on SDXL-Turbo: unrefined SP above and FloorRefine below, retaining all four samples in their original order.](assets/showcase/refine_bus.webp)
+
+**SDXL-Turbo, one denoising step.** Refinement makes the first two buses' outlines, windows and front details more distinct, while the group retains changes in colour, viewpoint and framing.
+
+![Paired cow-and-horse images on SDXL-Turbo: unrefined SP above and FloorRefine below, retaining all four samples in their original order.](assets/showcase/refine_cow_horse_sdxl.webp)
+
+**SDXL-Turbo, one denoising step.** The elongated cow head-and-neck region in the second starting image becomes more proportionate after refinement. The group retains differences in animal appearance, subject scale and framing.
+
+![Paired fire-hydrant images on FLUX.2 klein 4B: unrefined SP above and FloorRefine below.](assets/showcase/refine_hydrant.webp)
+
+**FLUX.2 [klein] 4B, four denoising steps.** The updates change hydrant colour, body design and viewpoint. Quality-only refinement can change the composition as well as local detail.
+
+![Paired scissors-and-sandwich images on FLUX.2 klein 4B: unrefined SP above and FloorRefine below, retaining all four samples in their original order.](assets/showcase/refine_scissors_flux.webp)
+
+**FLUX.2 [klein] 4B, four denoising steps.** Refinement reduces extra or malformed scissor-handle loops, most clearly in the first and third pairs, while retaining variation in handle design, sandwiches and backgrounds.
+
+<details>
+<summary><strong>More paired examples: benches, and a cow with a horse</strong></summary>
+
+![Before and after FloorRefine for the original prompt a photo of four benchs on SDXL-Turbo.](assets/showcase/refine_benches.webp)
+
+Seats and backrests become more coherent in several samples, but the requested count of four benches is not consistently achieved. The prompt spelling is reproduced exactly as used for generation.
+
+![Before and after FloorRefine for a cow and a horse on FLUX.2 klein 4B.](assets/showcase/refine_cow_horse.webp)
+
+The animals' poses and relative placement change while both subjects are retained.
+
+</details>
+
+The panels reuse the paper's selected groups without changing their sample order. “After” refers to the group selected within the update budget, which need not be the final iterate. These examples complement, rather than replace, the prompt-level quantitative comparisons.
+
+<!-- END REFINEMENT SHOWCASE -->
 
 ## Data and evaluation
 
