@@ -1,4 +1,4 @@
-# FloorRefine: Initial-Noise Design for the Quality–Diversity Trade-off in Text-to-Image Diffusion
+# FloorRefine: Initial-Noise Optimisation for the Quality–Diversity Trade-off in Text-to-Image Diffusion
 
 <!-- BEGIN PAPER SHOWCASE -->
 [Direct generation](#direct-generation-examples) · [Before and after refinement](#before-and-after-refinement) · [Environment setup](#environment-setup)
