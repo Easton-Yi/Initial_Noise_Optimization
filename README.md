@@ -75,15 +75,15 @@ The complete FloorRefine experiments use the **same-phase** construction with α
 
 ### Motivation
 
-Pink noise is obtained by attenuating the high-frequency Fourier components of white Gaussian noise. Its stronger low-frequency structure can increase the variation between images generated for the same prompt, but strong filtering can also reduce image quality. A white-floor construction adds back a controlled white contribution, adjusting the spectral balance with the aim of keeping useful diversity while reducing the quality loss. Two constructions are studied:
+Pink noise is obtained by attenuating the high-frequency Fourier components of white Gaussian noise. Its stronger low-frequency structure can increase the variation between images generated for the same prompt, but strong filtering can also reduce image quality. A white-floor construction adds back a controlled white contribution, adjusting the spectral balance with the aim of keeping useful diversity while reducing the quality loss. Two constructions for the starting noise are studied:
 
-- **Same-phase white-floor pink noise**
-- **Independent-white white-floor pink noise**
+- **Same-phase white-floor pink noise (SP)**
+- **Independent-white white-floor pink noise (IW)**
 
 <!-- BEGIN DIRECT SHOWCASE -->
 ### Direct-generation examples
 
-Each figure pairs two prompts from the same model. Each side contains a **3 × 4 grid**: **Pink, SP and IW** from top to bottom, with all four samples retained from left to right in their original order. Shared method labels appear only on the far left. No refinement is applied.
+Following figures shows the qualitative generation results **using SP and IW noise directly** (i.e., white-floor pink noise only). Each figure pairs two prompts from the same model. Each side contains a **3 × 4 grid**: **Pink, SP and IW** from top to bottom, with all four samples retained from left to right in their original order. Shared method labels appear only on the far left. No refinement is applied.
 
 ![Direct generation on SDXL-Turbo: a photo of a sink on the left and a photo of a cake on the right. Each side has three rows, Pink, SP and IW, and four samples per row.](assets/showcase/direct_pair_sdxl_sink_cake.webp)
 
@@ -91,11 +91,13 @@ Each figure pairs two prompts from the same model. Each side contains a **3 × 4
 
 ![Direct generation on FLUX.2 [klein] 4B: a photo of a bowl on the left and a photo of a couch below a potted plant on the right. Each side has three rows, Pink, SP and IW, and four samples per row.](assets/showcase/direct_pair_flux_bowl_couch.webp)
 
-Pink uses α = 0.2; SP uses α = 0.9, γ = 0.05; IW uses α = 0.9, γ = 0.9. SDXL-Turbo uses one denoising step and FLUX.2 [klein] 4B uses four. These selected examples show appearance and composition changes; they do not establish an aggregate quality ranking.
+**Pink uses α = 0.2; SP uses α = 0.9, γ = 0.05; IW uses α = 0.9, γ = 0.9. SDXL-Turbo uses one denoising step and FLUX.2 [klein] 4B uses four.** These selected examples show appearance and composition changes; they do not establish an aggregate quality ranking.
 
 <!-- END DIRECT SHOWCASE -->
 
-### Common definitions
+### Noise Construction
+
+#### Common definitions
 
 All constructions act on each latent channel of each sample separately, on the 2-D spatial grid of the latent (SDXL-Turbo: 4 × 64 × 64 at 512 × 512; FLUX.2 [klein]: the 128 × 64 × 64 patchified latent at 1024 × 1024, before sequence packing).
 
@@ -108,7 +110,7 @@ $$H_\alpha(r) = (1 + r)^{-\alpha}, \qquad \alpha \ge 0 .$$
 - **Pink noise.** $\mathrm{pink}_\alpha(z) = \mathcal{F}^{-1}\big[\mathcal{F}[z]\cdot H_\alpha\big]$, where $\mathcal{F}$ is `torch.fft.rfft2` and $\mathcal{F}^{-1}$ is `torch.fft.irfft2`.
 - **Normalisation.** $\mathrm{normalise}(x)$ subtracts the mean and divides by the population standard deviation (`unbiased=False`) plus $\epsilon = 10^{-8}$, computed separately for every sample and channel over the spatial axes. This is the `per_sample_per_channel_zero_mean_unit_std` profile used by all formal experiments. Subtracting the mean removes the zero-frequency (DC) component.
 
-### Same-phase white-floor pink noise
+#### Same-phase white-floor pink noise (SP)
 
 $$z_{\mathrm{same}} = \mathrm{normalise}\Big(\mathcal{F}^{-1}\big[\mathcal{F}[z]\cdot\sqrt{(1-\gamma)\,H_\alpha(r)^2 + \gamma}\,\big]\Big), \qquad \gamma \in [0, 1].$$
 
@@ -116,7 +118,7 @@ $$z_{\mathrm{same}} = \mathrm{normalise}\Big(\mathcal{F}^{-1}\big[\mathcal{F}[z]
 - The multiplier is real and positive, so the Fourier phase of the base draw $z$ is preserved at every non-zero frequency (normalisation only alters the DC bin and applies a positive scale).
 - $\gamma = 0$ gives the normalised pink condition, and $\gamma = 1$ or $\alpha = 0$ gives the normalised base white draw exactly.
 
-### Independent-white white-floor pink noise
+#### Independent-white white-floor pink noise (IW)
 
 $$z_{\mathrm{ind}} = \mathrm{normalise}\Big(\sqrt{1-\gamma}\;\mathrm{normalise}\big(\mathrm{pink}_\alpha(z)\big) + \sqrt{\gamma}\;\eta\Big), \qquad \eta \sim \mathcal{N}(0, I),\ \eta \perp z .$$
 
@@ -124,7 +126,7 @@ $$z_{\mathrm{ind}} = \mathrm{normalise}\Big(\sqrt{1-\gamma}\;\mathrm{normalise}\
 - Because $\eta$ is independent of $z$, the result generally does not keep the Fourier phases of the original draw.
 - $\gamma = 0$ gives the normalised pink condition; $\gamma = 1$ gives $\mathrm{normalise}(\eta)$, which has the same distribution as normalised white noise but is a different sample.
 
-### Interpreting α and γ
+#### Interpreting α and γ
 
 - **γ does not mean the same thing in the two constructions.** In the same-phase construction, γ is a floor on the power response that is compared against $(1-\gamma)H_\alpha(r)^2$; for α near 0.9 that pink term is already small at high frequencies, so even a small γ strongly lifts the high-frequency band. In the independent-white construction, γ is the variance share of the white sample relative to a unit-variance pink sample. Equal γ values are therefore not equivalent interventions, and the experiment grids use small γ for same-phase (for example 0.025–0.05) and large γ for independent-white (for example 0.75–0.9).
 - **A floor on the filter is not a floor on the sample spectrum.** The floor applies to the expected power response. The periodogram of any single finite sample fluctuates around its expectation at each frequency bin, the independent-white mixture contains a finite-sample cross term between the pink and white components, and the final normalisation rescales the whole spectrum. The spectral diagnostics in `noise_init/` measure these effects directly.
