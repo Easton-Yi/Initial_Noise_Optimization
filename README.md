@@ -115,7 +115,7 @@ $$H_\alpha(r) = (1 + r)^{-\alpha}, \qquad \alpha \ge 0 .$$
 
 #### Same-phase white-floor pink noise (SP)
 
-$$z_{\mathrm{same}} = \mathrm{normalise}\Big(\mathcal{F}^{-1}\big[\mathcal{F}[z]\cdot\sqrt{(1-\gamma)\,H_\alpha(r)^2 + \gamma}\,\big]\Big), \qquad \gamma \in [0, 1].$$
+$$z_{\mathrm{same}} = \mathrm{normalise}\Big(\mathcal{F}^{-1}\big[\mathcal{F}[z]\cdot\sqrt{(1-\gamma)\cdot H_\alpha(r)^2 + \gamma}\,\big]\Big), \qquad \gamma \in [0, 1].$$
 
 - The construction mixes **filter power responses**: the squared multiplier is a convex combination of the pink power response $H_\alpha^2$ and a flat response.
 - The multiplier is real and positive, so the Fourier phase of the base draw $z$ is preserved at every non-zero frequency (normalisation only alters the DC bin and applies a positive scale).
@@ -123,7 +123,7 @@ $$z_{\mathrm{same}} = \mathrm{normalise}\Big(\mathcal{F}^{-1}\big[\mathcal{F}[z]
 
 #### Independent-white white-floor pink noise (IW)
 
-$$z_{\mathrm{ind}} = \mathrm{normalise}\Big(\sqrt{1-\gamma}\;\mathrm{normalise}\big(\mathrm{pink}_\alpha(z)\big) + \sqrt{\gamma}\;\eta\Big), \qquad \eta \sim \mathcal{N}(0, I),\ \eta \perp z .$$
+$$z_{\mathrm{ind}} = \mathrm{normalise}\Big(\sqrt{1-\gamma}\cdot\mathrm{normalise}\big(\mathrm{pink}_\alpha(z)\big) + \sqrt{\gamma}\cdot\eta\Big), \qquad \eta \sim \mathcal{N}(0, I),\ \eta \perp z .$$
 
 - The construction mixes **noise samples**: the pink component is first normalised to a consistent scale, then mixed in the spatial domain with an independently sampled white draw $\eta$, and the mixture is normalised again.
 - Because $\eta$ is independent of $z$, the result generally does not keep the Fourier phases of the original draw.
@@ -131,7 +131,7 @@ $$z_{\mathrm{ind}} = \mathrm{normalise}\Big(\sqrt{1-\gamma}\;\mathrm{normalise}\
 
 #### Interpreting α and γ
 
-- **γ does not mean the same thing in the two constructions.** In the same-phase construction, γ is a floor on the power response that is compared against $(1-\gamma)H_\alpha(r)^2$; for α near 0.9 that pink term is already small at high frequencies, so even a small γ strongly lifts the high-frequency band. In the independent-white construction, γ is the variance share of the white sample relative to a unit-variance pink sample. Equal γ values are therefore not equivalent interventions, and the experiment grids use small γ for same-phase (for example 0.025–0.05) and large γ for independent-white (for example 0.75–0.9).
+- **γ does not mean the same thing in the two constructions.** In the same-phase construction, γ is a floor on the power response that is compared against $(1-\gamma)\cdot H_\alpha(r)^2$; for α near 0.9 that pink term is already small at high frequencies, so even a small γ strongly lifts the high-frequency band. In the independent-white construction, γ is the variance share of the white sample relative to a unit-variance pink sample. Equal γ values are therefore not equivalent interventions, and the experiment grids use small γ for same-phase (for example 0.025 – 0.05) and large γ for independent-white (for example 0.75 – 0.9).
 - **A floor on the filter is not a floor on the sample spectrum.** The floor applies to the expected power response. The periodogram of any single finite sample fluctuates around its expectation at each frequency bin, the independent-white mixture contains a finite-sample cross term between the pink and white components, and the final normalisation rescales the whole spectrum. The spectral diagnostics in `noise_init/` measure these effects directly.
 - The endpoints γ = 0 and γ = 1 are covered by unit tests; formal generation grids use interior γ values only.
 
@@ -226,7 +226,7 @@ The panels reuse the paper's selected groups without changing their sample order
 | Additional diagnostics | Optimisation records | HPSv2 before and after refinement, selected iteration, relative edit size, optimisation time and peak GPU memory | Refinement experiments |
 | Noise diagnostics | Spectral validation | Construction checks and radial power spectra of the initial noise tensors themselves | Stage 1 (`noise_init/noise_validation.py`) |
 
-Higher values are better for HPSv3, CLIP cosine and MANIQA, and indicate more diversity for DreamSim, LPIPS and CLIP-Vendi. Stage 1 additionally reports quality–diversity curves, Pareto frontiers and matched-diversity quality differences. Paired same-seed changes are diagnostics: a larger change is not by itself better.
+**Higher values are better for HPSv3, CLIP cosine and MANIQA, and indicate more diversity for DreamSim, LPIPS and CLIP-Vendi.** Stage 1 additionally reports quality–diversity curves, Pareto frontiers and matched-diversity quality differences. Paired same-seed changes are diagnostics: a larger change is not by itself better.
 
 ## Environment setup
 
