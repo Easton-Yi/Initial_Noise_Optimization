@@ -110,7 +110,15 @@ $$f_y = \mathrm{fftfreq}(H)\cdot H \quad\text{and}\quad f_x = \mathrm{rfftfreq}(
 $$H_\alpha(r) = (1 + r)^{-\alpha}, \qquad \alpha \ge 0 .$$
 
   The expected power spectrum of pink noise is therefore proportional to $(1+r)^{-2\alpha}$. $\alpha = 0$ is white noise.
-- **Pink noise.** $$\mathrm{pink}_\alpha(z) = \mathcal{F}^{-1}\big[\mathcal{F}[z]\cdot H_\alpha\big],$$ where $\mathcal{F}$ is `torch.fft.rfft2` and $\mathcal{F}^{-1}$ is `torch.fft.irfft2`.
+  
+- **Pink noise.** 
+
+$$
+\mathrm{pink}_\alpha(z) = \mathcal{F}^{-1}\big[\mathcal{F}[z]\cdot H_\alpha\big],
+$$ 
+
+  where $\mathcal{F}$ is `torch.fft.rfft2` and $\mathcal{F}^{-1}$ is `torch.fft.irfft2`.
+
 - **Normalisation.** $\mathrm{normalise}(x)$ subtracts the mean and divides by the population standard deviation (`unbiased=False`) plus $\epsilon = 10^{-8}$, computed separately for every sample and channel over the spatial axes. This is the `per_sample_per_channel_zero_mean_unit_std` profile used by all formal experiments. Subtracting the mean removes the zero-frequency (DC) component.
 
 #### Same-phase white-floor pink noise (SP)
