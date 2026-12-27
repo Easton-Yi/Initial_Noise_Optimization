@@ -123,6 +123,12 @@ $$
 
 #### Same-phase white-floor pink noise (SP)
 
+<p align="center">
+  <img src="assets/whitefloor_same_phase.svg"
+       alt="Same-phase white-floor pink noise construction"
+       width="100%">
+</p>
+
 $$z_{\mathrm{same}} = \mathrm{normalise}\Big(\mathcal{F}^{-1}\big[\mathcal{F}[z]\cdot\sqrt{(1-\gamma)\cdot H_\alpha(r)^2 + \gamma}\,\big]\Big), \qquad \gamma \in [0, 1].$$
 
 - The construction mixes **filter power responses**: the squared multiplier is a convex combination of the pink power response $H_\alpha^2$ and a flat response.
@@ -130,6 +136,12 @@ $$z_{\mathrm{same}} = \mathrm{normalise}\Big(\mathcal{F}^{-1}\big[\mathcal{F}[z]
 - $\gamma = 0$ gives the normalised pink condition, and $\gamma = 1$ or $\alpha = 0$ gives the normalised base white draw exactly.
 
 #### Independent-white white-floor pink noise (IW)
+
+<p align="center">
+  <img src="assets/whitefloor_independent_white.svg"
+       alt="Independent-white white-floor pink noise construction"
+       width="100%">
+</p>
 
 $$z_{\mathrm{ind}} = \mathrm{normalise}\Big(\sqrt{1-\gamma}\cdot\mathrm{normalise}\big(\mathrm{pink}_\alpha(z)\big) + \sqrt{\gamma}\cdot\eta\Big), \qquad \eta \sim \mathcal{N}(0, I),\ \eta \perp z .$$
 
