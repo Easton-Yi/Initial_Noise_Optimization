@@ -43,7 +43,7 @@ Scope and assumptions:
 
 - **Inference-time only.** No network weight is trained or fine-tuned. The only optimised quantity is an additive offset to the initial noise.
 - **Group-level evaluation.** Diversity is a property of a *group* of images generated for one prompt. Every experiment generates groups of four images per prompt and condition.
-- **Measured, not assumed.** The method is motivated by a hypothesis about spectral content and diversity.
+- **Measured, not assumed.** The method is motivated by a hypothesis about spectral content and diversity. Whether it improves quality, diversity or both in a given setting is determined by the evaluation described below, not guaranteed by construction.
 
 ## Method overview
 
