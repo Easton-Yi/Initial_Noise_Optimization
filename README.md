@@ -47,6 +47,18 @@ Scope and assumptions:
 
 ## Method overview
 
+<p align="center">
+  <img src="assets/FloorRefine_overview/floorrefine_overview_noise_wide.svg"
+       alt="FloorRefine overview: white-floor initialisation and quality-guided refinement"
+       width="100%">
+</p>
+
+The two stages play complementary roles. The initialisation supplies a starting point whose spectral profile is intended to preserve useful within-prompt variation. The refinement then uses quality feedback to improve each group while the edit bound keeps the result close to that starting point. The edit bound limits how far the noise moves; it does not guarantee that the spectrum or the diversity of the starting point is unchanged, so both are measured after refinement.
+
+The complete FloorRefine experiments use the **same-phase** construction with α = 0.9 and γ = 0.05 as the starting point. Stage 1 evaluates both white-floor constructions on their own; the refinement experiments compare the same-phase start against white-noise and pink-noise starts (see [Data and evaluation](#data-and-evaluation)).
+
+## Stage 1: White-floor pink noise initialisation
+
 ```text
  base Gaussian draw z  (four images per prompt, fixed seeds)
         │
@@ -55,23 +67,7 @@ Scope and assumptions:
         │   same-phase (main FloorRefine start) or independent-white
         ▼
  reference initial noise z_ref   (normalised)
-        │
-        ▼
- Stage 2: quality-guided refinement                  denoising_optimization/FloorRefine-*.ipynb
-        │   z = z_ref + δ,  ||δ_i|| ≤ 0.10 · ||z_ref,i||  for each image i
-        │   repeat: full denoising rollout → VAE decode → HPSv2 reward → gradient w.r.t. δ
-        ▼
- selected four-image group (the best evaluated candidate, which may be the unedited baseline)
-        │
-        ▼
- independent evaluation: HPSv3, CLIP alignment, MANIQA, DreamSim, LPIPS-Alex, CLIP-Vendi
 ```
-
-The two stages play complementary roles. The initialisation supplies a starting point whose spectral profile is intended to preserve useful within-prompt variation. The refinement then uses quality feedback to improve each group while the edit bound keeps the result close to that starting point. The edit bound limits how far the noise moves; it does not guarantee that the spectrum or the diversity of the starting point is unchanged, so both are measured after refinement.
-
-The complete FloorRefine experiments use the **same-phase** construction with α = 0.9 and γ = 0.05 as the starting point. Stage 1 evaluates both white-floor constructions on their own; the refinement experiments compare the same-phase start against white-noise and pink-noise starts (see [Data and evaluation](#data-and-evaluation)).
-
-## Stage 1: White-floor pink noise initialisation
 
 ### Motivation
 
@@ -124,7 +120,7 @@ $$
 #### Same-phase white-floor pink noise (SP)
 
 <p align="center">
-  <img src="assets/whitefloor_same_phase.svg"
+  <img src="assets/noise_construction_flow/whitefloor_same_phase.svg"
        alt="Same-phase white-floor pink noise construction"
        width="100%">
 </p>
@@ -138,7 +134,7 @@ $$z_{\mathrm{same}} = \mathrm{normalise}\Big(\mathcal{F}^{-1}\big[\mathcal{F}[z]
 #### Independent-white white-floor pink noise (IW)
 
 <p align="center">
-  <img src="assets/whitefloor_independent_white.svg"
+  <img src="assets/noise_construction_flow/whitefloor_independent_white.svg"
        alt="Independent-white white-floor pink noise construction"
        width="100%">
 </p>
@@ -158,6 +154,20 @@ $$z_{\mathrm{ind}} = \mathrm{normalise}\Big(\sqrt{1-\gamma}\cdot\mathrm{normalis
 ## Stage 2: Quality-guided refinement
 
 The formal FloorRefine refinement is **quality-only initial-noise refinement**:
+
+```text
+reference initial noise z_ref   (normalised)
+        │
+        ▼
+ Stage 2: quality-guided refinement                  denoising_optimization/FloorRefine-*.ipynb
+        │   z = z_ref + δ,  ||δ_i|| ≤ 0.10 · ||z_ref,i||  for each image i
+        │   repeat: full denoising rollout → VAE decode → HPSv2 reward → gradient w.r.t. δ
+        ▼
+ selected four-image group (the best evaluated candidate, which may be the unedited baseline)
+        │
+        ▼
+ independent evaluation: HPSv3, CLIP alignment, MANIQA, DreamSim, LPIPS-Alex, CLIP-Vendi
+```
 
 | Component | Implementation |
 | --- | --- |
