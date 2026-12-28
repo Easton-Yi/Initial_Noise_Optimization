@@ -71,7 +71,15 @@ The complete FloorRefine experiments use the **same-phase** construction with α
 
 ### Motivation
 
-Pink noise is obtained by attenuating the high-frequency Fourier components of white Gaussian noise. Its stronger low-frequency structure can increase the variation between images generated for the same prompt, but strong filtering can also reduce image quality. A white-floor construction adds back a controlled white contribution, adjusting the spectral balance with the aim of keeping useful diversity while reducing the quality loss. Two constructions for the starting noise are studied:
+Pink noise is obtained by attenuating the high-frequency Fourier components of white Gaussian noise. Its stronger low-frequency structure can increase the variation between images generated for the same prompt, but strong filtering can also reduce image quality. 
+
+<p align="center">
+  <img src="assets/spectrum/white_pink_alpha_psd.svg"
+       alt="Power spectrum density(PSD) of pink noise at different radial frequency bin, compared to ordinary Gaussian white noise."
+       width="100%">
+</p>
+
+A white-floor construction adds back a controlled white contribution, adjusting the spectral balance with the aim of keeping useful diversity while reducing the quality loss. Two constructions for the starting noise are studied:
 
 - **Same-phase white-floor pink noise (SP)**
 - **Independent-white white-floor pink noise (IW)**
